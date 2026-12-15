@@ -1,6 +1,7 @@
 import { createAddress, getAddress } from './address/address';
 import { Address, Args, CreateAddressArgs } from './address/types';
 import { getNearEarthObjects } from './neo/neo';
+import { NearEarthObjectFeed, NeoArgs } from './neo/types';
 
 export const resolvers = {
   Query: {
@@ -12,16 +13,15 @@ export const resolvers = {
     ): Address => {
       return getAddress(parent, args, context);
     },
-    nearEarthObjects: 
-        async (
-          parent: any, 
-          args: any, 
-          context: any, 
-          info: any) => {
-            return getNearEarthObjects(parent, args, context);
+    nearEarthObjects: (
+      parent: any,
+      args: NeoArgs,
+      context: any,
+      info: any
+    ): Promise<NearEarthObjectFeed> => {
+      return getNearEarthObjects(parent, args, context);
     },
   },
-
   Mutation: {
     createAddress: (
       parent: any,

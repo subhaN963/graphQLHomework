@@ -2,16 +2,28 @@ sources:
   - name: NasaNeo
     handler:
       jsonSchema:
-        endpoint: https://api.nasa.gov
+        endpoint: https://api.nasa.gov/neo/rest/v1
+        # Sent on every request to this source. DEMO_KEY is public, not a secret.
+        queryParams:
+          api_key: DEMO_KEY
         operations:
           - type: Query
             field: getNeoFeed
-            path: /neo/rest/v1/feed?start_date={args.start_date}&end_date={args.end_date}&api_key=DEMO_KEY
+            path: /feed
             method: GET
-            responseSample: ./mesh/nasa-neo-sample.json
+            # Hand-written schema instead of responseSample: a sample hardcodes the
+            # date keys of near_earth_objects (e.g. "2015-09-07") into the GraphQL type.
+            responseSchema: ./mesh/nasa-neo-feed.schema.json
             responseTypeName: NasaNeoFeedRaw
             argTypeMap:
               start_date:
-                type: String
+                type: string
               end_date:
-                type: String
+                type: string
+            queryParamArgMap:
+              start_date: start_date
+              end_date: end_date
+
+# Operations used to generate the typed SDK in .mesh/ (run `npm run mesh:build`).
+documents:
+  - ./mesh/neo-feed.graphql

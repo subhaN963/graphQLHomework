@@ -1,0 +1,8 @@
+# Operation compiled into the generated Mesh SDK as sdk.GetNeoFeed(variables).
+
+query GetNeoFeed($startDate: String!, $endDate: String!) {
+  getNeoFeed(start_date: $startDate, end_date: $endDate) {
+    element_count
+    near_earth_objects
+  }
+}

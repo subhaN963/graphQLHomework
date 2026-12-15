@@ -1,0 +1,59 @@
+{
+  "element_count": 3,
+  "near_earth_objects": {
+    "2015-09-08": [
+      {
+        "id": "456",
+        "name": "Asteroid2",
+        "is_potentially_hazardous_asteroid": false,
+        "nasa_jpl_url": "https://example.test/should-not-be-exposed",
+        "estimated_diameter": {
+          "kilometers": {
+            "estimated_diameter_min": 0.2,
+            "estimated_diameter_max": 0.6
+          }
+        },
+        "close_approach_data": [
+          {
+            "close_approach_date": "2015-09-08",
+            "relative_velocity": {
+              "kilometers_per_hour": "60000"
+            },
+            "miss_distance": {
+              "kilometers": "8000000"
+            }
+          }
+        ]
+      },
+      {
+        "id": "789",
+        "name": "Asteroid3",
+        "is_potentially_hazardous_asteroid": false
+      }
+    ],
+    "2015-09-07": [
+      {
+        "id": "123",
+        "name": "Asteroid1",
+        "is_potentially_hazardous_asteroid": true,
+        "estimated_diameter": {
+          "kilometers": {
+            "estimated_diameter_min": 0.1,
+            "estimated_diameter_max": 0.5
+          }
+        },
+        "close_approach_data": [
+          {
+            "close_approach_date": "2015-09-07",
+            "relative_velocity": {
+              "kilometers_per_hour": "50000"
+            },
+            "miss_distance": {
+              "kilometers": "7000000"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}
