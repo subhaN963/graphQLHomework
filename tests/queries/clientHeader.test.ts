@@ -1,8 +1,12 @@
 import { parse } from 'graphql';
 import { executor, executorWithHeaders } from '../executor';
 
+// Usernames used in these tests.
+const EXISTING_USER = 'jack'; // exists in data/addresses.json
+const BLOCKED_USER = 'sneaky'; // must never be created by strata
+
 describe('Client header validation', () => {
-  const query = `query { address(username: "{USERNAME}") { street } }`;
+  const query = `query { address(username: "${EXISTING_USER}") { street } }`;
 
   test('Rejects missing client header', async () => {
     const result: any = await executor({
@@ -15,17 +19,22 @@ describe('Client header validation', () => {
   });
 
   test('Allows queries for strata client', async () => {
-    const strataExec = executorWithHeaders({ client: 'strata' });
+    const strataExec = executorWithHeaders({
+      client: 'strata'
+    });
 
     const result: any = await strataExec({
       document: parse(query)
     });
 
-    expect(result.data.address).toBeDefined();
+    expect(result.errors).toBeUndefined();
+    expect(result.data.address.street).toBe('123 Street St.');
   });
 
   test('Rejects mutations for strata client', async () => {
-    const strataExec = executorWithHeaders({ client: 'strata' });
+    const strataExec = executorWithHeaders({
+      client: 'strata'
+    });
 
     const mutation = `mutation {
       createAddress(username: "x", address: {
@@ -49,14 +58,14 @@ describe('Client header validation', () => {
 
   describe('Documents with multiple operations', () => {
     const multiOpDocument = `
-      query GetJack {
-        address(username: "{USERNAME}") {
+      query GetExistingUser {
+        address(username: "${EXISTING_USER}") {
           street
         }
       }
 
       mutation SneakyCreate {
-        createAddress(username: "{USERNAME}", address: {
+        createAddress(username: "${BLOCKED_USER}", address: {
           street: "1", city: "c", state: "s", zipcode: "z"
         }) {
           street
@@ -65,7 +74,9 @@ describe('Client header validation', () => {
     `;
 
     test('Rejects strata mutation even when a query comes first', async () => {
-      const strataExec = executorWithHeaders({ client: 'strata' });
+      const strataExec = executorWithHeaders({
+        client: 'strata'
+      });
 
       const result: any = await strataExec({
         document: parse(multiOpDocument),
@@ -76,12 +87,13 @@ describe('Client header validation', () => {
         'Client strata is not allowed to perform mutations'
       );
 
-      // Prove nothing was saved (no file backup/restore: Jest runs test files in parallel).
+      // Prove nothing was saved
+      // (no file backup/restore: Jest runs test files in parallel).
       const lookup: any = await executorWithHeaders({
         client: 'test-client'
       })({
         document: parse(
-          `query { address(username: "{USERNAME}") { street } }`
+          `query { address(username: "${BLOCKED_USER}") { street } }`
         ),
       });
 
@@ -91,11 +103,13 @@ describe('Client header validation', () => {
     });
 
     test('Allows strata to run the query from the same document', async () => {
-      const strataExec = executorWithHeaders({ client: 'strata' });
+      const strataExec = executorWithHeaders({
+        client: 'strata'
+      });
 
       const result: any = await strataExec({
         document: parse(multiOpDocument),
-        operationName: 'GetJack',
+        operationName: 'GetExistingUser',
       });
 
       expect(result.errors).toBeUndefined();
